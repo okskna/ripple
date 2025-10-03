@@ -42,6 +42,26 @@ function RipplePlugin(config) {
 				if (code === 60) {
 					// < character
 					if (this.#path.findLast((n) => n.type === 'Component')) {
+						// 🔍 NEW: Check if we're in an expression context where JSX is unlikely
+						const currentType = this.type;
+						const inExpression =
+							this.exprAllowed ||
+							currentType === tt.braceL || // Inside { }
+							currentType === tt.parenL || // Inside ( ) - CRITICAL for method calls!
+							currentType === tt.eq || // After =
+							currentType === tt.comma || // After ,
+							currentType === tt.colon || // After :
+							currentType === tt.question || // After ?
+							currentType === tt.logicalOR || // After ||
+							currentType === tt.logicalAND || // After &&
+							currentType === tt.dot || // After . (for member expressions)
+							currentType === tt.questionDot; // After ?. (optional chaining)
+
+						// 🔍 NEW: If we're in an expression context, don't treat as JSX
+						if (inExpression) {
+							return super.getTokenFromCode(code);
+						}
+
 						// Check if everything before this position on the current line is whitespace
 						let lineStart = this.pos - 1;
 						while (
