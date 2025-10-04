@@ -327,20 +327,20 @@ describe('compiler success tests', () => {
 			let text = 'Hello <span>world</span> and <div>content</div>';
 
 		// Test various regex patterns in method calls that previously failed
-		let matchResult = text.match(new RegExp('<span>'));
-		let replaceResult = text.replace(new RegExp('<div>', 'g'), '[DIV]');
-		let searchResult = text.search(new RegExp('<span>'));
+		let matchResult = text.match(/<span>/);
+		let replaceResult = text.replace(/<div>/g, '[DIV]');
+		let searchResult = text.search(/<span>/);
 
 		// Test regex literals in variable assignments (should work)  
-		let spanRegex = new RegExp('<span>', 'g');
-		let divRegex = new RegExp('<div.*?>');
+		let spanRegex = /<span>/g;
+		let divRegex = /<div.*?>/;
 
 		// Test more complex regex patterns
-		let complexMatch = text.match(new RegExp('<[^>]*>', 'g'));
-		let htmlTags = text.replace(new RegExp('<(\\w+)>', 'g'), '[$1]');
+		let complexMatch = text.match(/<[^>]*>/g);
+		let htmlTags = text.replace(/<(\w+)>/g, '[$1]');
 
 		// Test edge cases with multiple angle brackets
-		let multiAngle = '<<test>> <span>content</span>'.match(new RegExp('<span>'));
+		let multiAngle = '<<test>> <span>content</span>'.match(/<span>/);
 
 			<div>
 				<span>{String(matchResult)}</span>
@@ -362,9 +362,9 @@ describe('compiler success tests', () => {
 			let htmlString = '<p>Paragraph</p><div>Content</div>';
 
 		// Mix of regex parsing and legitimate JSX
-		let paragraphs = htmlString.match(new RegExp('<p[^>]*>.*?</p>', 'g'));
-		let cleaned = htmlString.replace(new RegExp('</?[^>]+>', 'g'), '');
-		let splitArray = htmlString.split(new RegExp('</?\w+>', 'g')).filter(s => s.trim());
+		let paragraphs = htmlString.match(/<p[^>]*>.*?<\/p>/g);
+		let cleaned = htmlString.replace(/<\/?[^>]+>/g, '');
+		let splitArray = htmlString.split(/<\/?\w+>/g).filter(s => s.trim());
 
 			<div class='container'>
 				<span class='result'>{String(paragraphs)}</span>
